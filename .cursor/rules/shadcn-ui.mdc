@@ -1,0 +1,27 @@
+---
+alwaysApply: true
+---
+# shadcn/ui is the UI system
+
+This project uses **shadcn/ui** for all UI elements.
+
+- Prefer importing existing shadcn components from `components/ui/*` (e.g. `@/components/ui/button`).
+- Prefer shadcn patterns/utilities (e.g. `cn` from [`lib/utils.ts`](mdc:lib/utils.ts)).
+
+## If shadcn/ui is not initialized
+
+If [`components.json`](mdc:components.json) is missing (or shadcn/ui is otherwise not initialized), run:
+
+```bash
+npx shadcn@latest init
+```
+
+## If a component is not installed
+
+If a needed UI component file is missing under `components/ui/`, add it with:
+
+```bash
+# example
+npx shadcn@latest add button
+```
+

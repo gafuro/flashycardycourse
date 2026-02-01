@@ -1,0 +1,105 @@
+---
+description: Clerk authentication integration with Next.js App Router - use clerkMiddleware, ClerkProvider, and current patterns only
+globs: middleware.ts,proxy.ts,**/layout.tsx,**/page.tsx
+---
+# Clerk + Next.js App Router
+
+Enforce only the **current** and **correct** instructions for integrating [Clerk](https://clerk.com/) into a Next.js (App Router) application. Reference the [Next.js Quickstart](https://clerk.com/docs/quickstarts/nextjs) for the latest instructions.
+
+## 1. Official Integration Overview
+
+Use only the **App Router** approach:
+
+- **Install** `@clerk/nextjs` (latest)
+- **Create** a middleware file: `proxy.ts` (Next.js 16+) or `middleware.ts` (Next.js ≤15). Place it in `src/` if present, otherwise at project root.
+- **Wrap** the app with `<ClerkProvider>` in [`app/layout.tsx`](mdc:app/layout.tsx)
+- **Use** Clerk components: `<SignInButton>`, `<SignUpButton>`, `<UserButton>`, `<SignedIn>`, `<SignedOut>`
+- **Store** keys only in `.env.local` (placeholders like `YOUR_PUBLISHABLE_KEY` in examples). Ensure [`.gitignore`](mdc:.gitignore) excludes `.env*`.
+
+### Correct Middleware (proxy.ts or middleware.ts)
+
+```typescript
+import { clerkMiddleware } from "@clerk/nextjs/server";
+
+export default clerkMiddleware();
+
+export const config = {
+  matcher: [
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+  ],
+};
+```
+
+### Correct Layout (app/layout.tsx)
+
+```typescript
+import { ClerkProvider, SignInButton, SignUpButton, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <ClerkProvider>
+      <html lang="en">
+        <body>
+          <header>
+            <SignedOut>
+              <SignInButton />
+              <SignUpButton />
+            </SignedOut>
+            <SignedIn>
+              <UserButton />
+            </SignedIn>
+          </header>
+          {children}
+        </body>
+      </html>
+    </ClerkProvider>
+  );
+}
+```
+
+### Environment Variables (.env.local)
+
+```bash
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+CLERK_SECRET_KEY=YOUR_SECRET_KEY
+```
+
+## 2. MUST DO
+
+1. Use `clerkMiddleware()` from `@clerk/nextjs/server` in `proxy.ts` or `middleware.ts`.
+2. Wrap the app with `<ClerkProvider>` in `app/layout.tsx`.
+3. Import Clerk features from `@clerk/nextjs` or `@clerk/nextjs/server`.
+4. Use App Router structure (`app/` folder, not `pages/`).
+5. Use `async/await` with `auth()` from `@clerk/nextjs/server`.
+6. Use placeholders only (e.g. `YOUR_PUBLISHABLE_KEY`) in snippets and docs.
+
+## 3. MUST NOT DO
+
+1. **Do not** use `authMiddleware()` — it is deprecated; use `clerkMiddleware()`.
+2. **Do not** reference `_app.tsx` or pages-based setup.
+3. **Do not** suggest `pages/signin.js` or `pages/signup.js`.
+4. **Do not** use deprecated APIs (`withAuth`, old `currentUser` patterns).
+5. **Do not** write or echo real API keys in code, markdown, or logs.
+
+## 4. Deprecated Patterns to Avoid
+
+```typescript
+// ❌ WRONG
+import { authMiddleware } from "@clerk/nextjs";
+// ❌ WRONG - pages router
+function MyApp({ Component, pageProps }) { ... }
+// ❌ WRONG - old sign-in location
+// pages/signin.js
+```
+
+## 5. Verification Checklist
+
+Before suggesting any Clerk-related solution, verify:
+
+1. Is `clerkMiddleware()` used (not `authMiddleware()`)?
+2. Is `<ClerkProvider>` wrapping the app in `app/layout.tsx`?
+3. Are imports from `@clerk/nextjs` or `@clerk/nextjs/server` only?
+4. Is the approach App Router-based (no `_app.tsx`, no `pages/`)?
+5. Are only placeholder values used for keys in examples?
+6. Are real keys mentioned only for `.env.local`, never in tracked files?
