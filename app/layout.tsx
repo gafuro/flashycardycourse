@@ -7,6 +7,7 @@ import {
   SignedOut,
   UserButton,
 } from "@clerk/nextjs";
+import { dark } from "@clerk/themes";
 import { Poppins } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
@@ -30,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={`${poppins.variable} antialiased font-sans`}>
-        <ClerkProvider>
+        <ClerkProvider appearance={{ baseTheme: dark }}>
           <header className="flex justify-end items-center p-4 gap-4 h-16">
             <SignedOut>
               <SignInButton mode="modal">
