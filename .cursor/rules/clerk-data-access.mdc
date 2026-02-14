@@ -1,0 +1,26 @@
+---
+alwaysApply: true
+---
+# Auth & Data Access: Clerk — Users Only See Their Own Data
+
+All authentication is handled by **Clerk**. Users must only be able to access data that belongs to them; they must never read or modify data owned by another user.
+
+## Rules
+
+1. **Resolve the current user in server code**  
+   Use `auth()` from `@clerk/nextjs/server` and rely on `auth().userId` (or throw/redirect if unauthenticated). Do not trust `userId` from client input (query params, body, headers) for authorization.
+
+2. **Scope all reads by `userId`**  
+   When querying user-owned data (e.g. decks, or cards via decks), always filter by the current user’s ID from `auth()`.  
+   - Decks: [`lib/db/schema.ts`](mdc:lib/db/schema.ts) has `decksTable.userId` (Clerk user ID).  
+   - Cards: access only via a deck that belongs to the current user (e.g. join or subquery so `deck.userId = auth().userId`).
+
+3. **Scope all writes by `userId`**  
+   On insert: set `userId` (or equivalent owner field) to `auth().userId`.  
+   On update/delete: only allow changes to rows that belong to the current user (e.g. ensure `deck.userId = auth().userId` before updating a deck or its cards).
+
+4. **API routes and Server Actions**  
+   In API routes and Server Actions that touch the database, call `auth()` first. If there is no valid session (or no `userId`), return 401/403 or redirect to sign-in. Then perform all DB access using the resolved `userId` as above.
+
+5. **No cross-user access**  
+   Do not expose other users’ data via IDs in URLs or request bodies. Validate that the resource being accessed or modified is owned by `auth().userId` before returning or changing it.

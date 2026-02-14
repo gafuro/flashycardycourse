@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+---
+# Database: Use Drizzle Schema and Queries
+
+All database interactions **must** use the Drizzle ORM schema and query API.
+
+- Import the `db` client and schema tables from [`lib/db/index.ts`](mdc:lib/db/index.ts)
+- Use tables defined in [`lib/db/schema.ts`](mdc:lib/db/schema.ts) (`decksTable`, `cardsTable`)
+- Prefer Drizzle query builder methods: `db.select()`, `db.insert()`, `db.update()`, `db.delete()`, `db.query.*`
+- Do **not** use raw SQL strings or other ORMs for database access

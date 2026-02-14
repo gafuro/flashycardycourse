@@ -1,0 +1,26 @@
+---
+alwaysApply: true
+---
+# Server Data Patterns: Reads, Writes, and Validation
+
+## Data retrieval
+
+- **Always** perform data retrieval in **Server Components** (async components that fetch from the database or server).
+- Do **not** fetch user-facing data in Client Components for initial load; use Server Components and pass data as props or use server-only data sources.
+
+## Mutations (insert / update / delete)
+
+- **All** database inserts, updates, and deletes **must** be done via **Server Actions** (functions with `"use server"`).
+- Do **not** perform mutations from Client Components by calling the database directly; always go through a Server Action.
+
+## Validation with Zod
+
+- **Always** validate data with **Zod** before using it in server logic.
+- Use Zod schemas to parse and validate any input used in Server Actions or server-side code.
+
+## Server Action parameters
+
+- Data passed to Server Actions **must**:
+  1. Be validated with **Zod** (e.g. `schema.parse(input)` or `schema.safeParse(input)`).
+  2. Have an explicit **TypeScript type** (inferred from the Zod schema or declared explicitly).
+- **Do not** use `FormData` as the type for Server Action parameters. Use a plain object type (e.g. from `z.infer<typeof mySchema>`) and pass serializable data from the client; validate with Zod inside the action.
